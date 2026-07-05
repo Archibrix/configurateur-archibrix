@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configurateur Archibrix</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:#F2F2F2;min-height:100vh}
+.pbar{background:#fff;border-bottom:1px solid #E8E8E8;padding:0 40px;position:sticky;top:0;z-index:20}
+.pbar-inner{display:flex;max-width:1100px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.pbar-inner::-webkit-scrollbar{display:none}
+.ps{display:flex;align-items:center;gap:8px;padding:15px 20px 15px 0;font-size:12px;font-weight:500;color:#CCC;border-bottom:2.5px solid transparent;white-space:nowrap;transition:all .2s}
+.ps.active{color:#111;border-bottom-color:#111}
+.ps.done{color:#888;border-bottom-color:#888}
+.pd{width:20px;height:20px;border-radius:50%;background:#F0F0F0;font-size:9px;font-weight:700;color:#AAA;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.ps.active .pd{background:#111;color:#fff}
+.ps.done .pd{background:#888;color:#fff}
+.psep{width:14px;height:1px;background:#E8E8E8;align-self:center;flex-shrink:0}
+.sec{display:none;padding:44px 40px 0;max-width:1100px;margin:0 auto}
+.sec.show{display:block}
+.sec-title{font-size:22px;font-weight:800;color:#111;margin-bottom:6px}
+.sec-sub{font-size:13.5px;color:#777;line-height:1.65;margin-bottom:28px}
+
+/* QTY */
+.qty-hero{text-align:center;margin-bottom:16px}
+.qty-big{font-size:96px;font-weight:800;color:#111;line-height:1;letter-spacing:-4px}
+.qty-lbl{font-size:14px;color:#999;margin-top:6px;font-weight:500}
+.qty-msg{text-align:center;min-height:28px;margin:10px 0 16px;font-size:15px;font-weight:600;color:#888}
+.qty-msg .disc{color:#22C55E;font-size:20px;font-weight:800}
+.qty-msg .high{color:#DA291C;font-weight:700}
+.slider-wrap{max-width:700px;margin:0 auto}
+input[type=range]{width:100%;height:5px;border-radius:3px;background:#E0E0E0;-webkit-appearance:none;appearance:none;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#111;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#111;cursor:pointer;border:3px solid #fff}
+input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+input[type=range]:disabled::-webkit-slider-thumb{background:#999;cursor:not-allowed}
+.qty-locked{background:#F5F5F5;border:1.5px solid #E8E8E8;border-radius:12px;padding:12px 18px;display:none;align-items:center;justify-content:space-between;max-width:700px;margin:12px auto 0}
+.qty-locked.show{display:flex}
+.qty-locked-txt{font-size:13px;color:#888}
+.qty-locked-txt b{color:#111}
+.qty-reset{background:transparent;border:1.5px solid #CCC;border-radius:100px;padding:7px 16px;font-size:12px;font-weight:600;color:#555;cursor:pointer;font-family:Poppins,sans-serif;transition:all .18s}
+.qty-reset:hover{border-color:#111;color:#111}
+.qty-marks{position:relative;height:20px;margin-top:8px}
+.qty-marks span{position:absolute;font-size:10px;color:#CCC;font-weight:500;transform:translateX(-50%)}
+.qty-marks span.key{color:#111;font-weight:700}
+.qty-sub{font-size:12.5px;color:#888;text-align:center;margin-top:14px;max-width:700px;margin-left:auto;margin-right:auto;line-height:1.6;min-height:20px}
+.qty-sub b{color:#111}
+.qty-sub .gain{color:#22C55E;font-weight:700}
+.next-btn{display:block;max-width:320px;margin:24px auto 48px;background:#111;color:#fff;border:none;border-radius:100px;padding:15px 32px;font-size:15px;font-weight:700;font-family:'Poppins',sans-serif;cursor:pointer;transition:background .18s}
+.next-btn:hover{background:#333}
+
+/* SIZE GRID */
+.size-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-bottom:48px}
+.scard{background:#fff;border-radius:18px;border:2px solid #E8E8E8;cursor:pointer;transition:all .2s;padding:22px 20px 20px;position:relative}
+.scard:hover{border-color:#BBB;transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.scard.on{border-color:#111;box-shadow:0 0 0 3px rgba(17,17,17,.07)}
+.sc-badge{position:absolute;top:14px;right:14px;font-size:9px;font-weight:700;padding:4px 10px;border-radius:100px;text-transform:uppercase}
+.sc-badge.amber{background:#F2A93B;color:#fff}
+.sc-badge.dark{background:#111;color:#fff}
+.sc-chk{position:absolute;top:14px;left:14px;width:24px;height:24px;background:#111;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}
+.scard.on .sc-chk{opacity:1}
+.sc-sz{font-size:52px;font-weight:800;color:#111;line-height:1;letter-spacing:-2px;margin-bottom:2px}
+.sc-range{font-size:11.5px;color:#999;font-weight:500;margin-bottom:14px}
+.sc-bold{font-size:12.5px;font-weight:700;color:#111;line-height:1.4;margin-bottom:6px}
+.sc-desc{font-size:11.5px;color:#666;line-height:1.55;margin-bottom:12px}
+.sc-bul{list-style:none;margin-bottom:16px}
+.sc-bul li{font-size:11px;color:#888;line-height:1.6;padding-left:12px;position:relative}
+.sc-bul li::before{content:"·";position:absolute;left:0;color:#111;font-weight:700}
+.sc-price{background:#F5F5F5;border-radius:10px;padding:12px 14px;margin-top:4px}
+.sc-price-main{font-size:20px;font-weight:800;color:#111;line-height:1}
+.sc-price-disc{font-size:11px;color:#22C55E;font-weight:700;margin-top:2px}
+.sc-price-unit{font-size:11px;color:#999;margin-top:2px}
+.sc-price-total{font-size:11.5px;color:#555;margin-top:6px;padding-top:6px;border-top:1px solid #E8E8E8}
+.size-grid{align-items:stretch}
+.scard{display:flex;flex-direction:column}
+.sc-top{flex:1}
+.sc-img-wrap{padding:0 8px;margin-bottom:-24px;overflow:visible;position:relative;z-index:1;margin-top:auto}
+.sc-img{width:100%;height:160px;object-fit:contain;display:block;filter:drop-shadow(0 6px 16px rgba(0,0,0,.15))}
+
+/* PKG */
+.pkg-grid{display:grid;gap:14px;padding-bottom:48px}
+.pkg-grid.g2{grid-template-columns:repeat(2,1fr)}
+.pkg-grid.g1{grid-template-columns:1fr;max-width:580px}
+.pcard{background:#fff;border-radius:18px;border:2px solid #E8E8E8;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.pcard:hover{border-color:#BBB}
+.pcard.on{border-color:#111;box-shadow:0 0 0 3px rgba(17,17,17,.07)}
+.pcard-chk{position:absolute;top:14px;right:14px;width:24px;height:24px;background:#111;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s;z-index:2}
+.pcard.on .pcard-chk{opacity:1}
+.pcard-body{padding:22px 22px 0}
+.pc-badge{display:inline-block;font-size:9px;font-weight:700;padding:4px 10px;border-radius:100px;margin-bottom:12px;text-transform:uppercase}
+.pc-badge.amber{background:#F2A93B;color:#fff}
+.pc-badge.dark{background:#111;color:#fff}
+.pc-name{font-size:22px;font-weight:800;color:#111;margin-bottom:3px;line-height:1.1}
+.pc-dim{font-size:12px;color:#999;font-weight:500;margin-bottom:16px}
+.pc-bul{list-style:none;margin-bottom:16px}
+.pc-bul li{font-size:12.5px;color:#333;line-height:1.7;display:flex;align-items:center;gap:8px}
+.ck{width:18px;height:18px;flex-shrink:0;background:#22C55E;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.pc-foot{padding:12px 22px 18px;display:flex;justify-content:space-between;align-items:center;background:#F8F8F8;border-top:1px solid #F0F0F0}
+.pc-img-wrap{padding:16px 20px 0;overflow:hidden;height:220px;display:flex;align-items:center;justify-content:center}
+.pc-img{width:100%;height:100%;object-fit:contain;display:block}
+.pc-foot-lbl{font-size:11.5px;color:#999}
+.pc-foot-val-green{color:#22C55E;font-size:14px;font-weight:800}
+.pc-foot-val-red{color:#DA291C;font-size:14px;font-weight:800}
+
+/* OPTIONS */
+.opts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:48px}
+.ocard{background:#fff;border-radius:18px;border:2px solid #E8E8E8;overflow:hidden;display:flex;flex-direction:column}
+.ocard.clickable{cursor:pointer;transition:all .2s}
+.ocard.clickable:hover{border-color:#BBB}
+.ocard.on{border-color:#111;box-shadow:0 0 0 3px rgba(17,17,17,.07)}
+.oc-body{padding:22px 22px 16px;flex:1}
+.oc-badge{display:inline-block;font-size:9px;font-weight:700;padding:4px 10px;border-radius:100px;margin-bottom:12px;text-transform:uppercase}
+.oc-badge.amber{background:#F2A93B;color:#fff}
+.oc-badge.green{background:#22C55E;color:#fff}
+.oc-name{font-size:20px;font-weight:800;color:#111;margin-bottom:6px}
+.oc-desc{font-size:12px;font-weight:700;color:#111;line-height:1.4;margin-bottom:12px}
+.oc-bul{list-style:none;margin-bottom:0}
+.oc-bul li{font-size:12px;color:#555;line-height:1.7;display:flex;align-items:center;gap:8px}
+.oc-action{margin:16px 22px 22px;border-radius:100px;padding:13px 16px;display:flex;align-items:center;justify-content:center;gap:14px;background:#111}
+.oc-img-wrap{padding:12px 16px 0;overflow:hidden;height:180px;display:flex;align-items:center;justify-content:center}
+.oc-img{width:100%;height:100%;object-fit:contain;display:block;border-radius:8px}
+.oc-action.grey{background:#F0F0F0}
+.oc-action.grey span{color:#999;font-size:13px;font-weight:600}
+.oc-action.incl{background:#F0FFF4;border:1.5px solid #BBF7D0}
+.oc-action.incl span{color:#16A34A;font-size:13px;font-weight:700}
+.oc-action span{font-size:14px;font-weight:700;color:#fff}
+.qbtn{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:18px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;display:flex;align-items:center;justify-content:center}
+.qbtn:hover{background:rgba(255,255,255,.28)}
+.qval{font-size:18px;font-weight:700;color:#fff;min-width:22px;text-align:center}
+
+/* RESULT */
+.res-section{padding-bottom:60px}
+.res-card{background:#fff;border-radius:18px;border:2px solid #E8E8E8;overflow:hidden}
+.res-hero{padding:28px 28px 20px;border-bottom:1px solid #F0F0F0}
+.res-pre{font-size:10px;font-weight:700;letter-spacing:2.5px;color:#F2A93B;text-transform:uppercase;margin-bottom:12px}
+.res-unit-price{font-size:56px;font-weight:800;color:#111;line-height:1;letter-spacing:-2px;margin-bottom:4px}
+.res-unit-lbl{font-size:13px;color:#999;font-weight:500;margin-bottom:14px}
+.res-disc-badge{display:none;align-items:center;gap:6px;background:#F0FFF4;border:1.5px solid #BBF7D0;border-radius:100px;padding:5px 14px;font-size:12px;font-weight:700;color:#16A34A;margin-bottom:14px;width:fit-content}
+.res-total-row{display:flex;align-items:center;justify-content:space-between;background:#F5F5F5;border-radius:12px;padding:14px 18px}
+.res-total-lbl{font-size:12px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.res-total-val{font-size:22px;font-weight:800;color:#111}
+.res-range-note{font-size:11px;color:#BBB;margin-top:3px;text-align:right}
+.res-rows{padding:4px 0}
+.res-row{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid #F8F8F8}
+.res-row:last-child{border-bottom:none}
+.rr-lbl{font-size:12px;color:#888;font-weight:500;line-height:1.5}
+.rr-lbl small{display:block;font-size:10px;color:#CCC;font-weight:400;margin-top:2px}
+.rr-val{font-size:15px;font-weight:700;color:#111;white-space:nowrap;margin-left:16px}
+.res-cta{padding:20px 28px;display:flex;gap:10px;border-top:1px solid #F0F0F0}
+.btn-amber{flex:1;background:#F2A93B;color:#fff;border:none;border-radius:100px;padding:13px 20px;font-size:13.5px;font-weight:700;font-family:'Poppins',sans-serif;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;transition:background .18s}
+.btn-amber:hover{background:#D4912A}
+.btn-outline{background:transparent;color:#111;border:2px solid #E8E8E8;border-radius:100px;padding:13px 20px;font-size:13.5px;font-weight:600;font-family:'Poppins',sans-serif;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;transition:border-color .18s}
+.btn-outline:hover{border-color:#BBB}
+.res-note{font-size:11px;color:#AAA;text-align:center;margin-top:12px;line-height:1.7}
+.acompte{background:#fff;border:2px solid #E8E8E8;border-radius:16px;padding:16px 20px;margin-top:12px;display:flex;gap:12px;align-items:flex-start}
+.acompte-ico{width:32px;height:32px;background:#FEF9C3;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.acompte-txt{font-size:12px;color:#888;line-height:1.7}
+.acompte-txt b{color:#111;font-weight:700}
+
+@media(max-width:860px){
+  .size-grid,.opts-grid{grid-template-columns:repeat(2,1fr)}
+  .sec,.pbar{padding-left:20px;padding-right:20px}
+  .res-unit-price{font-size:40px}
+  .pkg-grid.g2{grid-template-columns:1fr}
+  .res-cta{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div class="pbar">
+  <div class="pbar-inner">
+    <div class="ps active" id="p1"><div class="pd">1</div>Quantite</div>
+    <div class="psep"></div>
+    <div class="ps" id="p2"><div class="pd">2</div>Taille</div>
+    <div class="psep"></div>
+    <div class="ps" id="p3"><div class="pd">3</div>Packaging</div>
+    <div class="psep"></div>
+    <div class="ps" id="p4"><div class="pd">4</div>Options</div>
+    <div class="psep"></div>
+    <div class="ps" id="p5"><div class="pd">5</div>Estimation</div>
+  </div>
+</div>
+
+<div class="sec show" id="s1">
+  <div class="sec-title">Combien de kits souhaitez-vous commander ?</div>
+  <div class="sec-sub">Votre quantite determine le prix unitaire. Plus vous commandez, plus vous economisez.</div>
+  <div class="qty-hero">
+    <div class="qty-big" id="qty-num">500</div>
+    <div class="qty-lbl">kits</div>
+  </div>
+  <div class="qty-msg" id="qty-msg"></div>
+  <div class="slider-wrap">
+    <input type="range" id="qty-slider" min="0" max="14" value="7" step="1" oninput="render()">
+    <div class="qty-marks" id="qty-marks"></div>
+    <div class="qty-sub" id="qty-sub"></div>
+    <div class="qty-locked" id="qty-locked">
+      <span class="qty-locked-txt">Quantite bloquee a <b id="qty-locked-val">500</b> kits — les etapes suivantes sont basees sur cette quantite.</span>
+      <button class="qty-reset" onclick="resetConfig()">Modifier &amp; recommencer</button>
+    </div>
+  </div>
+  <div style="text-align:center;margin:24px 0 48px" id="goto-size-wrap">
+    <button class="next-btn" onclick="goSize()">Choisir la taille &rarr;</button>
+  </div>
+</div>
+
+<div class="sec" id="s2">
+  <div class="sec-title">Quelle taille pour votre kit ?</div>
+  <div class="sec-sub" id="s2sub"></div>
+  <div class="size-grid" id="sgrid"></div>
+</div>
+
+<div class="sec" id="s3">
+  <div class="sec-title">Quel packaging ?</div>
+  <div class="sec-sub">Toutes les faces exterieures de votre boite sont imprimables. Couleurs, visuels et branding a l'infini &mdash; chaque kit arrive dans un packaging entierement personnalise aux couleurs de votre entreprise.</div>
+  <div id="pgrid"></div>
+</div>
+
+<div class="sec" id="s4">
+  <div class="sec-title">Options</div>
+  <div class="sec-sub">La notice QR code est incluse par defaut dans chaque kit.</div>
+  <div class="opts-grid">
+    <div class="ocard clickable" id="o-printed" onclick="toggleP()">
+      <div class="oc-body">
+        <div class="oc-badge amber">Populaire</div>
+        <div class="oc-name">Pieces Imprimees</div>
+        <div class="oc-desc">Une piece imprimee = une brique personnalisee <b>dans chaque kit</b>. Si vous selectionnez 2, chaque kit contiendra 2 briques a votre image.</div>
+        <ul class="oc-bul">
+          <li><div class="ck"><svg width="10" height="7" viewBox="0 0 10 7" fill="none"><path d="M1 3l2.8 2.8L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Impression UV haute qualite</li>
+          <li><div class="ck"><svg width="10" height="7" viewBox="0 0 10 7" fill="none"><path d="M1 3l2.8 2.8L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Compatible tout PNG</li>
+          <li><div class="ck"><svg width="10" height="7" viewBox="0 0 10 7" fill="none"><path d="M1 3l2.8 2.8L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Logos, textes, QR codes</li>
+          <li><div class="ck"><svg width="10" height="7" viewBox="0 0 10 7" fill="none"><path d="M1 3l2.8 2.8L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Integrees directement au kit</li>
+        </ul>
+        <div class="oc-img-wrap"><img src="opt_imprimes.png" class="oc-img" alt="Pieces imprimees"></div>
+      </div>
+      <div class="oc-action" id="p-action">
+        <button class="qbtn" onclick="event.stopPropagation();chgP(-1)">-</button>
+        <span class="qval" id="pqty">0</span>
+        <button class="qbtn" onclick="event.stopPropagation();chgP(1)">+</button>
+        <span id="plbl">pieces par kit</span>
+      </div>
+    </div>
+    <div class="ocard">
+      <div class="oc-body">
+        <div class="oc-name">Instructions Papier</div>
+        <div class="oc-desc">Livret de montage imprime a vos couleurs.</div>
+        <ul class="oc-bul">
+          <li><div class="ck"><svg width="10" height="7" viewBox="0 0 10 7" fill="none"><path d="M1 3l2.8 2.8L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Mise en page personnalisee</li>
+          <li><div class="ck"><svg width="10" height="7" viewBox="0 0 10 7" fill="none"><path d="M1 3l2.8 2.8L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Impression couleur haute qualite</li>
+          <li><div class="ck"><svg width="10" height="7" viewBox="0 0 10 7" fill="none"><path d="M1 3l2.8 2.8L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Experience unboxing premium</li>
+        </ul>
+        <div class="oc-img-wrap"><img src="opt_notice.png" class="oc-img" alt="Notice papier"></div>
+      </div>
+      <div class="oc-action grey"><span>Sur devis</span></div>
+    </div>
+    <div class="ocard">
+      <div class="oc-body">
+        <div class="oc-badge green">Inclus</div>
+        <div class="oc-name">Notice Digitale</div>
+        <div class="oc-desc">QR code dans chaque kit pour acceder aux instructions.</div>
+        <ul class="oc-bul">
+          <li><div class="ck"><svg width="10" height="7" viewBox="0 0 10 7" fill="none"><path d="M1 3l2.8 2.8L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Carte QR code imprimee</li>
+          <li><div class="ck"><svg width="10" height="7" viewBox="0 0 10 7" fill="none"><path d="M1 3l2.8 2.8L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Instructions de montage digitales</li>
+          <li><div class="ck"><svg width="10" height="7" viewBox="0 0 10 7" fill="none"><path d="M1 3l2.8 2.8L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Message personnalise pour vos clients</li>
+        </ul>
+        <div class="oc-img-wrap"><img src="opt_qr.png" class="oc-img" alt="Notice digitale"></div>
+      </div>
+      <div class="oc-action incl"><span>Inclus dans chaque kit</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="s5">
+  <div class="res-section">
+    <div class="res-card">
+      <div class="res-hero">
+        <div class="res-pre" id="rpre">ESTIMATION</div>
+        <div class="res-unit-price" id="rprice">--,-- EUR</div>
+        <div class="res-unit-lbl">par kit — marge incluse</div>
+        <div class="res-disc-badge" id="rdisc"><span id="rdisctxt"></span></div>
+        <div class="res-total-row">
+          <span class="res-total-lbl">Total TTC</span>
+          <div>
+            <div class="res-total-val" id="rtotal">-- EUR</div>
+            <div class="res-range-note" id="rrange"></div>
+          </div>
+        </div>
+      </div>
+      <div class="res-rows" id="rrows"></div>
+      <div class="res-cta">
+        <a href="https://calendly.com/contact-archibrix/30min" target="_blank" class="btn-amber">Recevoir une proposition</a>
+        <a href="https://calendly.com/contact-archibrix/30min" target="_blank" class="btn-outline">Parler a un expert</a>
+      </div>
+    </div>
+    <div class="res-note">Estimation indicative — Prix ferme confirme apres echange avec notre equipe</div>
+    <div class="acompte">
+      <div class="acompte-ico">💡</div>
+      <div class="acompte-txt"><b>Comment ca marche ?</b> Pour demarrer le design, nous demandons un acompte creatif de <b>490 EUR</b> entierement deduit de votre commande finale.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+var QS=[50,100,150,200,250,300,400,500,600,700,800,900,1000,2000,3000];
+var KEY_QTY=[100,500,1000,3000];
+var MARK_IDX=[0,1,3,5,7,9,12,13,14];
+var CDISC={50:0,100:5,150:6,200:7,250:7,300:8,400:10,500:12,600:13,700:13,800:14,900:14,1000:16,2000:20,3000:25};
+var BASE=0.08;
+function pdisc(n){return n<100?0.15:n<500?0.20:n<2000?0.22:n<3000?0.25:0.30;}
+var PK={
+  XS_b:{50:0.76,100:0.55,150:0.41,200:0.34,250:0.29,300:0.26,400:0.23,500:0.21,600:0.19,700:0.18,800:0.17,900:0.17,1000:0.16,2000:0.15,3000:0.14},
+  XS_z:{50:2.98,100:2.20,150:2.46,200:1.61,250:1.88,300:1.33,400:1.33,500:1.16,600:1.33,700:1.29,800:1.22,900:1.11,1000:1.11,2000:1.10,3000:1.10},
+  S_b: {50:0.92,100:0.69,150:0.54,200:0.47,250:0.42,300:0.39,400:0.36,500:0.33,600:0.31,700:0.30,800:0.28,900:0.27,1000:0.27,2000:0.24,3000:0.24},
+  S_cl:{50:0.73,100:0.66,150:0.68,200:0.66,250:0.67,300:0.65,400:0.65,500:0.63,600:0.64,700:0.64,800:0.64,900:0.61,1000:0.55,2000:0.50,3000:0.52},
+  M_cl:{50:0.73,100:0.66,150:0.68,200:0.66,250:0.67,300:0.65,400:0.65,500:0.63,600:0.64,700:0.64,800:0.64,900:0.61,1000:0.55,2000:0.50,3000:0.52},
+  M_pr:{50:2.62,100:1.86,150:1.58,200:1.30,250:1.23,300:1.23,400:1.20,500:1.14,600:1.05,700:0.96,800:0.87,900:0.79,1000:0.72,2000:0.50,3000:0.40},
+  L_cp:{50:2.84,100:2.13,150:1.88,200:1.69,250:1.65,300:1.65,400:1.62,500:1.54,600:1.41,700:1.30,800:1.19,900:1.09,1000:1.00,2000:0.72,3000:0.58},
+  L_gr:{50:4.78,100:3.73,150:3.59,200:3.29,250:3.22,300:3.22,400:3.14,500:2.99,600:2.74,700:2.52,800:2.32,900:2.14,1000:1.98,2000:1.40,3000:1.12},
+  qr:  {50:0.44,100:0.22,150:0.19,200:0.14,250:0.11,300:0.12,400:0.09,500:0.07,600:0.07,700:0.06,800:0.06,900:0.05,1000:0.04,2000:0.04,3000:0.03}
+};
+var PCES={XS:75,S:150,M:250,L:450};
+var BPKG={XS:"XS_b",S:"S_b",M:"M_cl",L:"L_cp"};
+var PKGD={
+  XS:[
+    {k:"XS_b",n:"Boite Berlingot",badge:"Inclus dans le kit",bt:"amber",dim:"10 x 12 x 4 cm",buls:["Carton premium personnalise","Format ultra compact","Facile a distribuer","Ideale pour les petits kits"],base:true},
+    {k:"XS_z",n:"Sachet Zip",badge:"Alternative",bt:"dark",dim:"11 x 7 x 19 cm",buls:["Sachet zip personnalise","Format leger et compact","Facile a transporter","Facile a distribuer"],base:false}
+  ],
+  S:[{k:"S_b",n:"Boite Berlingot",badge:"Inclus dans le kit",bt:"amber",dim:"15 x 15 x 5 cm",buls:["Carton premium personnalise","Format ultra compact","Facile a distribuer","Format cadeau elegant"],base:true},
+     {k:"S_cl",n:"Boite Classique",badge:"Plus Grande",bt:"dark",dim:"20 x 12 x 8 cm",buls:["Format plus valorisant","Plus d'espace interieur","Presentation plus imposante","Impact visuel renforce"],base:false}],
+  M:[{k:"M_cl",n:"Boite Classique",badge:"Inclus dans le kit",bt:"amber",dim:"20 x 12 x 8 cm",buls:["Carton premium classique","Format compact","Grandes series","Meilleur rapport qualite/prix"],base:true},
+     {k:"M_pr",n:"Boite Premium",badge:"Impact maximal",bt:"dark",dim:"20 x 14 x 8 cm",buls:["Carton premium renforce","Plus grande boite","Presentation haut de gamme","Cadeaux VIP"],base:false}],
+  L:[{k:"L_cp",n:"Boite Compacte",badge:"Inclus dans le kit",bt:"amber",dim:"23 x 23 x 8 cm",buls:["Format carre et compact","Facile a transporter","Ideale pour la plupart des projets"],base:true},
+     {k:"L_gr",n:"Grande Boite",badge:"Plus Grande",bt:"dark",dim:"35 x 25 x 10 cm",buls:["Format XL plus valorisant","Plus d'espace interieur","Impact visuel maximal"],base:false}]
+};
+var SZD={
+  XS:{bold:"Un logo, un objet simple, une mascotte.",desc:"Tient dans la main, se glisse dans un goodie bag.",buls:["Ideal pour les evenements en grand volume","Le cout unitaire le plus bas"],badge:"",bt:""},
+  S: {bold:"Un vehicule compact, un equipement metier.",desc:"Se pose sur un bureau, reste visible toute l'annee.",buls:["Le cadeau client classique","Personnalisation complete"],badge:"",bt:""},
+  M: {bold:"Un batiment detaille, un vehicule grandeur nature.",desc:"S'expose sur une etagere ou en salle de reunion.",buls:["Notre format le plus commande","Parfait pour un lancement"],badge:"Populaire",bt:"amber"},
+  L: {bold:"Grands batiments ou gros vehicules.",desc:"A offrir pour un cadeau inoubliable.",buls:["Pour les projets signature","Rendu architectural maximal"],badge:"Premium",bt:"dark"}
+};
+var RNG={XS:"50-100 pieces",S:"100-200 pieces",M:"200-300 pieces",L:"300-600 pieces"};
+
+// ── STATE (source de vérité unique) ──────────────────────────────────────────
+var ST={qi:7,sz:null,pkg:null,pqty:0};
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function gp(k,q){
+  var t=PK[k]; if(!t)return 0;
+  if(t[q]!==undefined)return t[q];
+  var ks=Object.keys(t).map(Number).sort(function(a,b){return a-b;});
+  for(var i=0;i<ks.length-1;i++)if(q>=ks[i]&&q<=ks[i+1])return t[ks[i]]+(q-ks[i])/(ks[i+1]-ks[i])*(t[ks[i+1]]-t[ks[i]]);
+  return t[ks[ks.length-1]];
+}
+function kit(sz,pkgk,q){
+  var p=PCES[sz],d=pdisc(q),cp=p*BASE*(1-d);
+  return cp+cp*0.15+gp(pkgk,q)+gp("qr",q)+0.30;
+}
+function r90(n){return Math.floor(n)+0.90;}
+function fN(n){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Math.round(n));}
+function fD(n){return new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);}
+function el(id){return document.getElementById(id);}
+function show(id){el(id).classList.add("show");}
+function hide(id){el(id).classList.remove("show");}
+function pills(a){for(var i=1;i<=5;i++){var e=el("p"+i);e.classList.remove("active","done");if(i<a)e.classList.add("done");else if(i===a)e.classList.add("active");}}
+function scrl(id){setTimeout(function(){var e=el(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"});},80);}
+
+// ── INIT MARKS ───────────────────────────────────────────────────────────────
+(function(){
+  var w=el("qty-marks");
+  for(var i=0;i<MARK_IDX.length;i++){
+    var idx=MARK_IDX[i],v=QS[idx];
+    var s=document.createElement("span");
+    s.textContent=v>=1000?(v/1000)+"k":String(v);
+    s.style.left=(idx/14*100)+"%";
+    var iskey=false; for(var j=0;j<KEY_QTY.length;j++)if(KEY_QTY[j]===v)iskey=true;
+    if(iskey)s.className="key";
+    w.appendChild(s);
+  }
+})();
+
+// ── RENDER — fonction centrale appelée à chaque changement d'état ─────────────
+function render(){
+  if(el("qty-slider").disabled) return; // slider bloque, ignorer
+  ST.qi=parseInt(el("qty-slider").value,10);
+  var q=QS[ST.qi], disc=CDISC[q]||0, df=disc/100;
+
+  // 1. Quantité affichée
+  el("qty-num").textContent=q>=1000?(q/1000).toLocaleString("fr-FR")+" 000":String(q);
+
+  // 2. Message remise
+  var msg=el("qty-msg");
+  if(disc===0) msg.innerHTML="<span class='high'>Prix unitaire le plus eleve</span> — commandez plus pour economiser";
+  else{
+    var iskey=false; for(var j=0;j<KEY_QTY.length;j++)if(KEY_QTY[j]===q)iskey=true;
+    msg.innerHTML=(iskey?"Palier remise &mdash; ":"")+"<span class='disc'>-"+disc+"%</span> de remise sur votre commande";
+  }
+
+  // 3. Suggestion palier suivant
+  var sub=el("qty-sub"), next=null;
+  for(var i=0;i<KEY_QTY.length;i++)if(KEY_QTY[i]>q){next=KEY_QTY[i];break;}
+  if(next){var nd=CDISC[next]||0,g=nd-disc;sub.innerHTML=g>0?"Passez a <b>"+next+" kits</b> pour atteindre <span class='gain'>-"+nd+"%</span> (+"+g+"%)":"";}
+  else sub.innerHTML="Vous beneficiez du <b>meilleur tarif disponible</b>.";
+
+  // 4. Cartes taille — mise à jour des prix uniquement (pas de reconstruction HTML)
+  var sizes=["XS","S","M","L"];
+  for(var i=0;i<sizes.length;i++){
+    var sz=sizes[i], raw=kit(sz,BPKG[sz],q), net=raw*(1-df);
+    var pU=r90(net*2), pT=pU*q;
+    var card=document.querySelector("[data-sz='"+sz+"']");
+    if(!card)continue;
+    var pm=card.querySelector(".sc-price-main");
+    var pd=card.querySelector(".sc-price-disc");
+    var pt=card.querySelector(".sc-price-total");
+    if(pm)pm.textContent=fD(pU)+" EUR / kit";
+    if(pd){pd.textContent=disc>0?"Remise -"+disc+"% incluse":"";pd.style.display=disc>0?"block":"none";}
+    if(pt)pt.textContent="Total : "+fN(pT)+" EUR pour "+q+" kits";
+  }
+
+  // 5. Cartes packaging — mise à jour surcoût uniquement
+  if(ST.sz){
+    var data=PKGD[ST.sz], baseRaw=gp(data[0].k,q);
+    for(var i=0;i<data.length;i++){
+      var o=data[i], fv=document.getElementById("pfoot-"+o.k);
+      if(!fv)continue;
+      if(o.base){fv.innerHTML="<span class='pc-foot-val-green'>Inclus</span>";}
+      else{fv.innerHTML="<span class='pc-foot-val-red'>+"+fD(Math.round((gp(o.k,q)-baseRaw)*2*100)/100)+" EUR / kit</span>";}
+    }
+  }
+
+  // 6. Résultat final si pkg sélectionné
+  if(ST.sz&&ST.pkg)compute();
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────────
+function goSize(){
+  buildSizeCards();
+  var q=QS[ST.qi], disc=CDISC[q]||0;
+  el("s2sub").textContent="Prix affiches pour "+q+" kits"+(disc>0?" avec -"+disc+"% de remise":"")+" — packaging inclus.";
+  // Bloquer le slider
+  el("qty-slider").disabled=true;
+  el("qty-slider").style.pointerEvents="none";
+  el("qty-locked-val").textContent=q>=1000?(q/1000).toLocaleString("fr-FR")+" 000":String(q);
+  el("qty-locked").classList.add("show");
+  el("goto-size-wrap").style.display="none";
+  show("s2"); pills(2); scrl("s2");
+}
+
+function resetConfig(){
+  // Tout remettre a zero
+  ST.sz=null; ST.pkg=null; ST.pqty=0;
+  el("qty-slider").disabled=false;
+  el("qty-slider").style.pointerEvents="auto";
+  el("qty-locked").classList.remove("show");
+  el("goto-size-wrap").style.display="block";
+  el("sgrid").innerHTML="";
+  el("pgrid").innerHTML="";
+  el("pqty").textContent="0";
+  el("o-printed").classList.remove("on");
+  el("plbl").textContent="pieces par kit";
+  // Cacher les sections
+  ["s2","s3","s4","s5"].forEach(function(id){el(id).classList.remove("show");});
+  pills(1);
+  scrl("s1");
+}
+
+function buildSizeCards(){
+  var sizes=["XS","S","M","L"], q=QS[ST.qi], df=(CDISC[q]||0)/100;
+  var html="";
+  for(var i=0;i<sizes.length;i++){
+    var sz=sizes[i], d=SZD[sz];
+    var raw=kit(sz,BPKG[sz],q), net=raw*(1-df);
+    var pU=r90(net*2), pT=pU*q;
+    html+="<div class='scard"+(ST.sz===sz?" on":"")+"' data-sz='"+sz+"' onclick=\"pickSz('"+sz+"')\">";
+    if(d.badge)html+="<div class='sc-badge "+d.bt+"'>"+d.badge+"</div>";
+    html+="<div class='sc-chk'><svg width='11' height='8' viewBox='0 0 11 8' fill='none'><path d='M1 3.5l3 3 6-6' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg></div>";
+    html+="<div class='sc-top'>";
+    html+="<div class='sc-sz'>"+sz+"</div><div class='sc-range'>"+RNG[sz]+"</div>";
+    html+="<div class='sc-bold'>"+d.bold+"</div><div class='sc-desc'>"+d.desc+"</div>";
+    html+="<ul class='sc-bul'>"; for(var j=0;j<d.buls.length;j++)html+="<li>"+d.buls[j]+"</li>"; html+="</ul>";
+    html+="</div>";
+    var kitImgs={XS:"xs.png",S:"s.png",M:"m.png",L:"l.png"};
+    html+="<div class='sc-img-wrap'><img src='"+kitImgs[sz]+"' alt='Kit "+sz+"' class='sc-img'></div>";
+    html+="<div class='sc-price'>";
+    html+="<div class='sc-price-main'>"+fD(pU)+" EUR / kit</div>";
+    html+="<div class='sc-price-disc' style='"+(df>0?"":"display:none")+"'>"+(df>0?"Remise -"+(df*100).toFixed(0)+"% incluse":"")+"</div>";
+    html+="<div class='sc-price-unit'>packaging + notice QR inclus</div>";
+    html+="<div class='sc-price-total'>Total : "+fN(pT)+" EUR pour "+q+" kits</div>";
+    html+="</div></div>";
+  }
+  el("sgrid").innerHTML=html;
+}
+
+function pickSz(sz){
+  ST.sz=sz; ST.pkg=null;
+  document.querySelectorAll("[data-sz]").forEach(function(c){c.classList.remove("on");});
+  document.querySelector("[data-sz='"+sz+"']").classList.add("on");
+  buildPkgCards();
+  show("s3"); hide("s4"); hide("s5"); pills(3); scrl("s3");
+}
+
+function buildPkgCards(){
+  var data=PKGD[ST.sz], q=QS[ST.qi], baseRaw=gp(data[0].k,q);
+  var cols=data.length>1?"g2":"g1";
+  var html="<div class='pkg-grid "+cols+"'>";
+  for(var i=0;i<data.length;i++){
+    var o=data[i], diff=gp(o.k,q)-baseRaw;
+    var sel=(ST.pkg===o.k||(data.length===1))?" on":"";
+    if(data.length===1)ST.pkg=o.k;
+    html+="<div class='pcard"+sel+"' id='pc-"+o.k+"' onclick=\"pickPkg('"+o.k+"')\">";
+    html+="<div class='pcard-chk'><svg width='11' height='8' viewBox='0 0 11 8' fill='none'><path d='M1 3.5l3 3 6-6' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg></div>";
+    html+="<div class='pcard-body'><div class='pc-badge "+o.bt+"'>"+o.badge+"</div>";
+    html+="<div class='pc-name'>"+o.n+"</div><div class='pc-dim'>"+o.dim+"</div>";
+    html+="<ul class='pc-bul'>"; for(var j=0;j<o.buls.length;j++)html+="<li><div class='ck'><svg width='10' height='7' viewBox='0 0 10 7' fill='none'><path d='M1 3l2.8 2.8L9 1' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg></div>"+o.buls[j]+"</li>";
+    var pkgImgs={
+      XS_b:"pkg_xs_berlingot.png",XS_z:"pkg_xs_sachet.png",
+      S_b:"pkg_s_berlingot.png",S_cl:"pkg_s_classique.png",
+      M_cl:"pkg_m_classique.png",M_pr:"pkg_m_premium.png",
+      L_cp:"pkg_l_compacte.png",L_gr:"pkg_l_grande.png"
+    };
+    html+="</ul></div>";
+    if(pkgImgs[o.k]) html+="<div class='pc-img-wrap'><img src='"+pkgImgs[o.k]+"' alt='"+o.n+"' class='pc-img'></div>";
+    html+="<div class='pc-foot'><span class='pc-foot-lbl'>Packaging</span><span id='pfoot-"+o.k+"'>";
+    if(o.base)html+="<span class='pc-foot-val-green'>Inclus</span>";
+    else html+="<span class='pc-foot-val-red'>+"+fD(Math.round(diff*2*100)/100)+" EUR / kit</span>";
+    html+="</span></div></div>";
+  }
+  html+="</div>";
+  el("pgrid").innerHTML=html;
+  if(data.length===1){show("s4");pills(4);compute();}
+}
+
+function pickPkg(k){
+  ST.pkg=k;
+  document.querySelectorAll(".pcard").forEach(function(c){c.classList.remove("on");});
+  var e=document.getElementById("pc-"+k); if(e)e.classList.add("on");
+  show("s4"); pills(4); compute(); scrl("s4");
+}
+
+function chgP(d){
+  ST.pqty=Math.max(0,Math.min(10,ST.pqty+d));
+  el("pqty").textContent=String(ST.pqty);
+  el("o-printed").classList.toggle("on",ST.pqty>0);
+  el("plbl").textContent=ST.pqty>0?"= "+fD(ST.pqty*0.90)+" EUR/kit":"pieces par kit";
+  compute();
+}
+function toggleP(){if(ST.pqty===0)chgP(1);else{ST.pqty=0;el("pqty").textContent="0";el("o-printed").classList.remove("on");el("plbl").textContent="pieces par kit";compute();}}
+
+function compute(){
+  if(!ST.sz||!ST.pkg)return;
+  var q=QS[ST.qi];
+  var remise=(CDISC[q]||0)/100;
+  var discPct=CDISC[q]||0;
+
+  // Infos pkg
+  var basePkgObj=null, selPkgObj=null;
+  for(var i=0;i<PKGD[ST.sz].length;i++){
+    if(PKGD[ST.sz][i].base) basePkgObj=PKGD[ST.sz][i];
+    if(PKGD[ST.sz][i].k===ST.pkg) selPkgObj=PKGD[ST.sz][i];
+  }
+
+  // Cout kit de base (pièces + livraison + pkg base + QR + colissimo)
+  var p=PCES[ST.sz];
+  var disc=pdisc(q);
+  var cp=p*BASE*(1-disc);
+  var cs=cp*0.15;
+  var cpk=gp(BPKG[ST.sz],q);
+  var cqr=gp("qr",q);
+  var cBase=cp+cs+cpk+cqr+0.30;
+
+  // Remise client appliquée UNIQUEMENT sur le kit de base
+  var pBase=Math.floor(cBase*(1-remise)*2)+0.90;
+
+  // Options : prix fixes, SANS remise, SANS marge supplementaire
+  // Upgrade packaging : surcoût Vistaprint reel, on applique la meme marge x2
+  var cExtra=selPkgObj&&!selPkgObj.base ? gp(ST.pkg,q)-gp(BPKG[ST.sz],q) : 0;
+  var pExtra=Math.round(cExtra*2*100)/100;
+
+  // Pieces imprimees : 0.90 EUR = prix de vente client par piece (pas de x2 supplementaire)
+  var pPrint=Math.round(ST.pqty*0.90*100)/100;
+
+  // Prix unitaire total
+  var pU=Math.round((pBase+pExtra+pPrint)*100)/100;
+  var pT=Math.round(pU*q*100)/100;
+
+  // Affichage
+  el("rpre").textContent=q+" KITS - TAILLE "+ST.sz;
+  el("rprice").textContent=fD(pU)+" EUR";
+  el("rtotal").textContent=fN(pT)+" EUR";
+  el("rrange").textContent="TVA non applicable, art. 293 B du CGI";
+
+  var db=el("rdisc");
+  if(discPct>0){db.style.display="inline-flex";el("rdisctxt").textContent="-"+discPct+"% sur le kit de base";}
+  else db.style.display="none";
+
+  // Tableau
+  var pkgLabel=basePkgObj?basePkgObj.n:"Packaging de base";
+  var rows="<div class='res-row'><div class='rr-lbl'>Kit complet"+(discPct>0?" <span style='font-size:10px;color:#22C55E;font-weight:600'>(-"+discPct+"%)</span>":"")+"<small>"+pkgLabel+" · notice QR · livraison</small></div><span class='rr-val'>"+fD(pBase)+" EUR / kit</span></div>";
+  if(cExtra>0){
+    rows+="<div class='res-row'><div class='rr-lbl'>Upgrade packaging<small>"+(selPkgObj?selPkgObj.n:"")+" — prix fixe</small></div><span class='rr-val'>+"+fD(pExtra)+" EUR / kit</span></div>";
+  }
+  if(ST.pqty>0){
+    rows+="<div class='res-row'><div class='rr-lbl'>Pieces imprimees<small>"+ST.pqty+" × 0,90 EUR — prix fixe</small></div><span class='rr-val'>+"+fD(pPrint)+" EUR / kit</span></div>";
+  }
+  el("rrows").innerHTML=rows;
+  show("s5"); pills(5);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
